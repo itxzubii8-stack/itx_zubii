@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Itx Zubii — Graphic Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --ink: #0D0D0D; --paper: #F0EDE6; --magenta: #FF2D78;
+    --slate: #8A92A3; --amber: #FFB830; --white: #FFFFFF;
+  }
+  html { scroll-behavior: smooth; }
+  body { background: var(--ink); color: var(--paper); font-family: 'DM Sans', sans-serif; font-size: 16px; line-height: 1.6; overflow-x: hidden; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; justify-content: space-between; align-items: center; padding: 1.25rem 3rem; mix-blend-mode: difference; }
+  .nav-logo { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.15em; color: var(--paper); text-decoration: none; text-transform: uppercase; }
+  .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+  .nav-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; color: var(--paper); text-decoration: none; text-transform: uppercase; opacity: 0.6; transition: opacity 0.2s; }
+  .nav-links a:hover { opacity: 1; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: grid; grid-template-rows: 1fr auto; padding: 0 3rem 3rem; position: relative; overflow: hidden; }
+  .hero-center { display: flex; flex-direction: column; justify-content: center; padding-top: 6rem; position: relative; z-index: 2; }
+  .hero-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.2em; color: var(--magenta); text-transform: uppercase; margin-bottom: 1.5rem; }
+  .hero-name { font-family: 'DM Sans', sans-serif; font-size: clamp(5rem, 15vw, 14rem); font-weight: 700; line-height: 0.88; letter-spacing: -0.03em; color: var(--paper); }
+  .hero-name .accent { color: var(--magenta); }
+  .hero-tagline { margin-top: 2.5rem; max-width: 480px; font-size: 1.05rem; font-weight: 300; color: var(--slate); line-height: 1.7; }
+  .hero-tagline strong { color: var(--paper); font-weight: 500; }
+  .hero-bottom { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 2rem; border-top: 1px solid rgba(240,237,230,0.1); position: relative; z-index: 2; }
+  .hero-stats { display: flex; gap: 3rem; }
+  .stat-item { text-align: left; }
+  .stat-num { display: block; font-size: 1.8rem; font-weight: 700; color: var(--paper); letter-spacing: -0.02em; }
+  .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; }
+  .scroll-hint { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; display: flex; align-items: center; gap: 0.75rem; }
+  .scroll-line { width: 40px; height: 1px; background: var(--slate); animation: scrollLine 2s ease-in-out infinite; }
+  @keyframes scrollLine { 0%,100%{width:40px;opacity:0.5} 50%{width:70px;opacity:1} }
+  .hero-bg-text { position: absolute; bottom: -2rem; right: -1rem; font-size: clamp(8rem, 22vw, 22rem); font-weight: 700; color: rgba(255,45,120,0.04); pointer-events: none; user-select: none; letter-spacing: -0.05em; z-index: 1; }
+
+  /* SHARED */
+  section { padding: 6rem 3rem; }
+  .section-label { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--magenta); text-transform: uppercase; margin-bottom: 3rem; display: flex; align-items: center; gap: 1rem; }
+  .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--magenta); opacity: 0.4; }
+
+  /* WORK */
+  .work { background: var(--ink); }
+  .work-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 4rem; }
+  .work-title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+  .work-title em { font-style: italic; font-weight: 300; color: var(--slate); }
+  .view-all { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.1em; color: var(--paper); text-decoration: none; text-transform: uppercase; border-bottom: 1px solid var(--paper); padding-bottom: 2px; opacity: 0.5; transition: opacity 0.2s; }
+  .view-all:hover { opacity: 1; }
+  .work-grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: 80px; gap: 1rem; }
+  .work-card { border-radius: 6px; overflow: hidden; position: relative; cursor: pointer; transition: transform 0.4s ease; }
+  .work-card:hover { transform: scale(0.98); }
+  .work-card:hover .card-overlay { opacity: 1; }
+  .work-card:nth-child(1) { grid-column: 1/8; grid-row: 1/6; }
+  .work-card:nth-child(2) { grid-column: 8/13; grid-row: 1/4; }
+  .work-card:nth-child(3) { grid-column: 8/11; grid-row: 4/7; }
+  .work-card:nth-child(4) { grid-column: 11/13; grid-row: 4/7; }
+  .work-card:nth-child(5) { grid-column: 1/5; grid-row: 6/10; }
+  .work-card:nth-child(6) { grid-column: 5/13; grid-row: 6/10; }
+  .card-bg { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+  .card-overlay { position: absolute; inset: 0; background: rgba(13,13,13,0.82); display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem; opacity: 0; transition: opacity 0.3s ease; }
+  .card-cat { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; color: var(--magenta); text-transform: uppercase; margin-bottom: 0.4rem; }
+  .card-title { font-size: 1.05rem; font-weight: 600; color: var(--paper); }
+  .c1 { background: linear-gradient(135deg,#1A0A2E 0%,#3D1C72 50%,#FF2D78 100%); }
+  .c2 { background: linear-gradient(135deg,#0A1628 0%,#FFB830 100%); }
+  .c3 { background: linear-gradient(135deg,#0D1F0D 0%,#1DB954 100%); }
+  .c4 { background: linear-gradient(135deg,#1A1A1A 0%,#FF6B35 100%); }
+  .c5 { background: linear-gradient(135deg,#0A0A1E 0%,#4A90D9 100%); }
+  .c6 { background: linear-gradient(150deg,#1A0505 0%,#FF2D78 40%,#FFB830 100%); }
+  .card-icon { font-size: clamp(2rem,5vw,5rem); opacity: 0.15; user-select: none; }
+
+  /* ── 3D MODEL SECTION ── */
+  .model-section {
+    background: #0a0a0a;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .model-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .model-canvas-wrap {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at center, #1a0a14 0%, #0a0a0a 70%);
+    border: 1px solid rgba(255,45,120,0.15);
+    aspect-ratio: 1 / 1;
+    max-width: 480px;
+  }
+  #coasterCanvas {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+    cursor: grab;
+  }
+  #coasterCanvas:active { cursor: grabbing; }
+  .drag-hint {
+    position: absolute;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.3);
+    text-transform: uppercase;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .model-info { }
+  .model-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.15em;
+    color: var(--magenta);
+    text-transform: uppercase;
+    border: 1px solid rgba(255,45,120,0.3);
+    padding: 0.3rem 0.75rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+  }
+  .model-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    margin-bottom: 1.25rem;
+  }
+  .model-title span { color: var(--magenta); }
+  .model-desc {
+    font-size: 0.95rem;
+    color: var(--slate);
+    line-height: 1.75;
+    margin-bottom: 2rem;
+  }
+  .model-specs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .spec-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 1rem;
+  }
+  .spec-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    color: var(--slate);
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+  .spec-val {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--paper);
+  }
+  .model-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .model-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    padding: 0.3rem 0.7rem;
+    border-radius: 4px;
+    background: rgba(255,45,120,0.1);
+    color: var(--magenta);
+    border: 1px solid rgba(255,45,120,0.2);
+  }
+
+  /* SERVICES */
+  .services { background: #111111; border-top: 1px solid rgba(255,255,255,0.06); }
+  .services-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 0; border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; overflow: hidden; }
+  .service-item { padding: 2.5rem; border-right: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); transition: background 0.3s; cursor: default; }
+  .service-item:last-child { border-right: none; }
+  .service-item:hover { background: rgba(255,45,120,0.04); }
+  .service-num { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--magenta); margin-bottom: 1.5rem; opacity: 0.7; }
+  .service-icon { font-size: 1.8rem; margin-bottom: 1rem; }
+  .service-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--paper); }
+  .service-desc { font-size: 0.88rem; color: var(--slate); line-height: 1.65; }
+
+  /* ABOUT */
+  .about { background: var(--paper); color: var(--ink); }
+  .about .section-label { color: var(--magenta); }
+  .about .section-label::after { background: var(--magenta); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center; }
+  .about-headline { font-size: clamp(1.8rem,3.5vw,2.8rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--ink); margin-bottom: 1.5rem; }
+  .about-headline .highlight { background: var(--magenta); color: white; padding: 0 0.2em; border-radius: 3px; }
+  .about-body { font-size: 1rem; color: #444; line-height: 1.75; margin-bottom: 2rem; }
+  .skills-list { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .skill-tag { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.05em; padding: 0.35rem 0.8rem; border: 1px solid var(--ink); border-radius: 100px; color: var(--ink); text-transform: uppercase; }
+  .about-card { background: var(--ink); color: var(--paper); border-radius: 12px; padding: 2.5rem; position: relative; overflow: hidden; }
+  .about-card-bg { position: absolute; top: -20px; right: -20px; width: 180px; height: 180px; border-radius: 50%; background: var(--magenta); opacity: 0.1; filter: blur(40px); }
+  .about-card-name { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.25rem; position: relative; z-index: 1; }
+  .about-card-role { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--magenta); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 2rem; position: relative; z-index: 1; }
+  .about-tools { position: relative; z-index: 1; }
+  .about-tools-label { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; letter-spacing: 0.12em; color: var(--slate); text-transform: uppercase; margin-bottom: 0.75rem; }
+  .tool-icons { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .tool-badge { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; padding: 0.4rem 0.75rem; font-size: 0.8rem; color: var(--paper); }
+  .about-accent-line { margin: 2rem 0; height: 1px; background: rgba(255,255,255,0.08); position: relative; z-index: 1; }
+  .avail-badge { display: inline-flex; align-items: center; gap: 0.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.08em; color: #4ADE80; position: relative; z-index: 1; }
+  .avail-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ADE80; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+  /* CONTACT */
+  .contact { background: var(--ink); text-align: center; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2rem; position: relative; overflow: hidden; }
+  .contact-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 100%,rgba(255,45,120,0.12) 0%,transparent 70%); pointer-events: none; }
+  .contact-headline { font-size: clamp(2.5rem,8vw,7rem); font-weight: 700; letter-spacing: -0.03em; line-height: 0.95; position: relative; z-index: 1; }
+  .contact-headline span { display: block; color: var(--slate); font-weight: 300; font-style: italic; font-size: 0.6em; }
+  .contact-links { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+  .contact-btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.9rem 2rem; border-radius: 100px; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; text-decoration: none; transition: all 0.25s; cursor: pointer; }
+  .btn-primary { background: var(--magenta); color: white; border: 2px solid var(--magenta); }
+  .btn-primary:hover { background: transparent; color: var(--magenta); }
+  .btn-ghost { background: transparent; color: var(--paper); border: 2px solid rgba(240,237,230,0.2); }
+  .btn-ghost:hover { border-color: var(--paper); }
+
+  /* FOOTER */
+  footer { padding: 2rem 3rem; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-copy { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--slate); letter-spacing: 0.08em; }
+  .footer-links { display: flex; gap: 2rem; list-style: none; }
+  .footer-links a { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; color: var(--slate); text-decoration: none; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--paper); }
+
+  /* MARQUEE */
+  .marquee-wrapper { padding: 1.5rem 0; background: var(--magenta); overflow: hidden; white-space: nowrap; }
+  .marquee-track { display: inline-flex; animation: marquee 18s linear infinite; }
+  .marquee-item { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: white; padding: 0 2.5rem; }
+  .marquee-sep { opacity: 0.4; margin: 0 0.5rem; }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* REVEAL */
+  .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 1.25rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero, section { padding: 4rem 1.5rem; }
+    .hero { padding: 0 1.5rem 2rem; }
+    .work-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 140px; }
+    .work-card:nth-child(1){grid-column:1/3;grid-row:1/3}
+    .work-card:nth-child(2){grid-column:1/2;grid-row:3/5}
+    .work-card:nth-child(3){grid-column:2/3;grid-row:3/4}
+    .work-card:nth-child(4){grid-column:2/3;grid-row:4/5}
+    .work-card:nth-child(5){grid-column:1/2;grid-row:5/6}
+    .work-card:nth-child(6){grid-column:2/3;grid-row:5/6}
+    .model-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .about-visual { order: -1; }
+    .work-header { flex-direction: column; align-items: flex-start; gap: 1rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    .card-overlay { opacity: 1; background: rgba(13,13,13,0.6); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track,.scroll-line,.avail-dot { animation: none; }
+    .reveal { transition: none; opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Itx Zubii</a>
+  <ul class="nav-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#model">3D</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-center reveal">
+    <p class="hero-eyebrow">Graphic Designer &amp; Visual Storyteller</p>
+    <h1 class="hero-name">ITX<br><span class="accent">ZUBII</span></h1>
+    <p class="hero-tagline">Crafting <strong>brands that stick</strong>, visuals that stop scrollers, and designs that turn ideas into identity — from logos to full campaigns.</p>
+  </div>
+  <div class="hero-bottom reveal">
+    <div class="hero-stats">
+      <div class="stat-item"><span class="stat-num">50+</span><span class="stat-label">Projects</span></div>
+      <div class="stat-item"><span class="stat-num">5+</span><span class="stat-label">Disciplines</span></div>
+      <div class="stat-item"><span class="stat-num">∞</span><span class="stat-label">Ideas</span></div>
+    </div>
+    <div class="scroll-hint"><span class="scroll-line"></span>Scroll to explore</div>
+  </div>
+  <div class="hero-bg-text" aria-hidden="true">GFX</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrapper" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-item">Branding <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Social Media <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Packaging Design <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">UI / UX <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Video Editing <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">3D Fabrication <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Visual Identity <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Motion Graphics <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Branding <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Social Media <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Packaging Design <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">UI / UX <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Video Editing <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">3D Fabrication <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Visual Identity <span class="marquee-sep">✦</span></span>
+    <span class="marquee-item">Motion Graphics <span class="marquee-sep">✦</span></span>
+  </div>
+</div>
+
+<!-- WORK -->
+<section class="work" id="work">
+  <div class="section-label">Selected Work</div>
+  <div class="work-header reveal">
+    <h2 class="work-title">Designs that<br><em>actually work</em></h2>
+    <a href="#" class="view-all">View all projects →</a>
+  </div>
+  <div class="work-grid reveal">
+    <div class="work-card"><div class="card-bg c1"><div class="card-icon">◈</div></div><div class="card-overlay"><span class="card-cat">Brand Identity</span><span class="card-title">Noir Studio — Full Brand System</span></div></div>
+    <div class="work-card"><div class="card-bg c2"><div class="card-icon">▣</div></div><div class="card-overlay"><span class="card-cat">Social Media</span><span class="card-title">Ramadan Campaign — 30-Post Series</span></div></div>
+    <div class="work-card"><div class="card-bg c3"><div class="card-icon">⬡</div></div><div class="card-overlay"><span class="card-cat">Packaging</span><span class="card-title">Herbal Tea — Box Design</span></div></div>
+    <div class="work-card"><div class="card-bg c4"><div class="card-icon">◉</div></div><div class="card-overlay"><span class="card-cat">UI/UX</span><span class="card-title">App Dashboard</span></div></div>
+    <div class="work-card"><div class="card-bg c5"><div class="card-icon">▸</div></div><div class="card-overlay"><span class="card-cat">Video Editing</span><span class="card-title">Short-form Reel Compilation</span></div></div>
+    <div class="work-card"><div class="card-bg c6"><div class="card-icon">✦</div></div><div class="card-overlay"><span class="card-cat">3D / Print</span><span class="card-title">AT&amp;T × USA 250 — Cast Iron Disc</span></div></div>
+  </div>
+</section>
+
+<!-- 3D MODEL SECTION -->
+<section class="model-section" id="model">
+  <div class="section-label">3D Featured Project</div>
+  <div class="model-grid">
+    <div class="model-canvas-wrap reveal">
+      <canvas id="coasterCanvas"></canvas>
+      <div class="drag-hint">⟳ Drag to rotate</div>
+    </div>
+    <div class="model-info reveal">
+      <div class="model-badge">3D Print Ready — STL</div>
+      <h2 class="model-title">AT&amp;T × <span>USA 250</span><br>Cast Iron Disc</h2>
+      <p class="model-desc">
+        A programmatically generated cast-iron style coaster commemorating America's 250th anniversary, featuring the AT&amp;T brand identity. Designed entirely in Python using PIL — from heightmap generation to 3D-printable STL output. Interactive 3D preview below is a live replica of the final model.
+      </p>
+      <div class="model-specs">
+        <div class="spec-item"><div class="spec-label">Diameter</div><div class="spec-val">100mm</div></div>
+        <div class="spec-item"><div class="spec-label">Material</div><div class="spec-val">Cast Iron PLA</div></div>
+        <div class="spec-item"><div class="spec-label">Output</div><div class="spec-val">STL + Heightmap</div></div>
+        <div class="spec-item"><div class="spec-label">Software</div><div class="spec-val">Python / PIL</div></div>
+      </div>
+      <div class="model-tags">
+        <span class="model-tag">3D Printing</span>
+        <span class="model-tag">Python</span>
+        <span class="model-tag">PIL</span>
+        <span class="model-tag">Generative Design</span>
+        <span class="model-tag">Brand Application</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-label">What I Do</div>
+  <div class="services-grid reveal">
+    <div class="service-item"><div class="service-num">— 01</div><div class="service-icon">🎨</div><div class="service-name">Brand Identity</div><div class="service-desc">Logo systems, brand guidelines, typography selection, and the visual language that makes you instantly recognizable.</div></div>
+    <div class="service-item"><div class="service-num">— 02</div><div class="service-icon">📱</div><div class="service-name">Social Media Design</div><div class="service-desc">Scroll-stopping campaigns, story templates, and content systems that keep your feeds cohesive and engaging.</div></div>
+    <div class="service-item"><div class="service-num">— 03</div><div class="service-icon">📦</div><div class="service-name">Packaging Design</div><div class="service-desc">Shelf-ready packaging that communicates value, protects your product, and turns browsers into buyers.</div></div>
+    <div class="service-item"><div class="service-num">— 04</div><div class="service-icon">🖥️</div><div class="service-name">UI / UX Design</div><div class="service-desc">Clean, intuitive interfaces and user flows for web and mobile — where aesthetics meet function.</div></div>
+    <div class="service-item"><div class="service-num">— 05</div><div class="service-icon">🎬</div><div class="service-name">Video Editing</div><div class="service-desc">Short-form reels, branded video content, and cinematic cuts optimized for every platform.</div></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-label">About</div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <h2 class="about-headline">Design is how I<br>make ideas <span class="highlight">real</span></h2>
+      <p class="about-body">I'm Itx Zubii — a graphic designer who bridges visual craft with strategic thinking. Whether it's a logo that has to carry a brand for decades, a social post that has to stop a thumb mid-scroll, or a package that has to close a sale in two seconds flat — I design with purpose and obsessive attention to detail.</p>
+      <p class="about-body">My work spans branding, packaging, digital campaigns, UI/UX, and short-form video — because great design doesn't live in a single format.</p>
+      <div class="skills-list">
+        <span class="skill-tag">Adobe Illustrator</span>
+        <span class="skill-tag">Photoshop</span>
+        <span class="skill-tag">Figma</span>
+        <span class="skill-tag">Premiere Pro</span>
+        <span class="skill-tag">After Effects</span>
+        <span class="skill-tag">Canva Pro</span>
+        <span class="skill-tag">Python / PIL</span>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="about-card">
+        <div class="about-card-bg"></div>
+        <div class="about-card-name">Itx Zubii</div>
+        <div class="about-card-role">Graphic Designer</div>
+        <div class="about-tools">
+          <div class="about-tools-label">Primary Tools</div>
+          <div class="tool-icons">
+            <span class="tool-badge">Illustrator</span>
+            <span class="tool-badge">Figma</span>
+            <span class="tool-badge">Premiere</span>
+            <span class="tool-badge">Photoshop</span>
+            <span class="tool-badge">AE</span>
+          </div>
+        </div>
+        <div class="about-accent-line"></div>
+        <div class="avail-badge"><span class="avail-dot"></span>Available for new projects</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-bg"></div>
+  <h2 class="contact-headline reveal"><span>Have a project?</span>Let's build it.</h2>
+  <div class="contact-links reveal">
+    <a href="mailto:itxzubii8@gmail.com" class="contact-btn btn-primary">✉ Send an email</a>
+    <a href="https://www.linkedin.com/in/zubair-rajpoot-042800242" target="_blank" class="contact-btn btn-ghost">LinkedIn →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p class="footer-copy">© 2026 Itx Zubii — itxzubii8@gmail.com</p>
+  <ul class="footer-links">
+    <li><a href="#work">Work</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</footer>
+
+<script>
+  // ── SCROLL REVEAL ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+  reveals.forEach(el => observer.observe(el));
+  document.querySelectorAll('.hero .reveal').forEach((el,i) => setTimeout(()=>el.classList.add('visible'), 200+i*150));
+
+  // ── PARALLAX HERO ──
+  const heroName = document.querySelector('.hero-name');
+  window.addEventListener('scroll', () => {
+    const sy = window.scrollY;
+    if(heroName && sy < window.innerHeight){
+      heroName.style.transform = `translateY(${sy*0.12}px)`;
+      heroName.style.opacity = 1-(sy/(window.innerHeight*0.7));
+    }
+  }, {passive:true});
+
+  // ── THREE.JS COASTER ──
+  (function(){
+    const canvas = document.getElementById('coasterCanvas');
+    const wrap = canvas.parentElement;
+
+    const W = wrap.clientWidth, H = wrap.clientHeight;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(W, H);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(42, W/H, 0.1, 100);
+    camera.position.set(0, 1.8, 5.5);
+    camera.lookAt(0, 0, 0);
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x111111, 2));
+
+    const key = new THREE.DirectionalLight(0xffffff, 3.5);
+    key.position.set(5, 8, 6);
+    key.castShadow = true;
+    scene.add(key);
+
+    const fill = new THREE.DirectionalLight(0x334466, 1.2);
+    fill.position.set(-4, 2, -3);
+    scene.add(fill);
+
+    const rim = new THREE.PointLight(0xFF2D78, 2.5, 15);
+    rim.position.set(-3, 3, 2);
+    scene.add(rim);
+
+    const bottom = new THREE.PointLight(0xFFB830, 0.8, 12);
+    bottom.position.set(2, -3, 1);
+    scene.add(bottom);
+
+    // Materials
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x282828, roughness: 0.82, metalness: 0.65 });
+    const raisedMat = new THREE.MeshStandardMaterial({ color: 0x333333, roughness: 0.75, metalness: 0.7 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x181818, roughness: 0.9, metalness: 0.5 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0xFF2D78, roughness: 0.5, metalness: 0.8, emissive: 0xFF2D78, emissiveIntensity: 0.08 });
+
+    const group = new THREE.Group();
+
+    // Main disc body
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 0.22, 80), ironMat);
+    disc.castShadow = true; disc.receiveShadow = true;
+    group.add(disc);
+
+    // Outer chamfered ring
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(2, 0.11, 10, 80), raisedMat);
+    outerRing.rotation.x = Math.PI/2;
+    outerRing.position.y = 0.04;
+    group.add(outerRing);
+
+    // Concentric grooves
+    [1.75, 1.45, 0.55].forEach(r => {
+      const groove = new THREE.Mesh(new THREE.TorusGeometry(r, 0.025, 6, 72), darkMat);
+      groove.rotation.x = Math.PI/2;
+      groove.position.y = 0.115;
+      group.add(groove);
+    });
+
+    // Raised platform (center area)
+    const platform = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.06, 64), raisedMat);
+    platform.position.y = 0.14;
+    group.add(platform);
+
+    // Stars / decorative dots around ring
+    for(let i = 0; i < 12; i++){
+      const angle = (i/12)*Math.PI*2;
+      const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 12), raisedMat);
+      dot.position.set(Math.cos(angle)*1.6, 0.12, Math.sin(angle)*1.6);
+      group.add(dot);
+    }
+
+    // Center circle
+    const center = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.07, 48), accentMat);
+    center.position.y = 0.15;
+    group.add(center);
+
+    // Inner center ring
+    const cRing = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.03, 8, 48), accentMat);
+    cRing.rotation.x = Math.PI/2;
+    cRing.position.y = 0.19;
+    group.add(cRing);
+
+    // "USA" text bars (simplified embossed lettering)
+    const barMat = raisedMat;
+    const bars = [
+      {w:0.55,h:0.04,d:0.08, x:-0.12,z:-0.25},
+      {w:0.04,h:0.04,d:0.28, x:-0.27,z:-0.05},
+      {w:0.55,h:0.04,d:0.08, x:-0.12,z:0.15},
+    ];
+    bars.forEach(b => {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(b.w,b.d,b.h), barMat);
+      bar.position.set(b.x, 0.195, b.z);
+      group.add(bar);
+    });
+
+    // "250" numerals (simplified pillars)
+    [[0.38,-0.05],[0.6,0],[0.82,-0.04]].forEach(([x,z])=>{
+      const num = new THREE.Mesh(new THREE.BoxGeometry(0.1,0.05,0.22), barMat);
+      num.position.set(x,0.195,z);
+      group.add(num);
+    });
+
+    // Outer text ring emboss (dots simulating text)
+    for(let i=0;i<32;i++){
+      const a=(i/32)*Math.PI*2;
+      const tx=new THREE.Mesh(new THREE.BoxGeometry(0.055,0.035,0.035),raisedMat);
+      tx.position.set(Math.cos(a)*1.58, 0.125, Math.sin(a)*1.58);
+      tx.rotation.y=-a;
+      group.add(tx);
+    }
+
+    // Back face (slightly recessed)
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.03, 64), darkMat);
+    back.position.y = -0.095;
+    group.add(back);
+
+    group.rotation.x = -0.25;
+    scene.add(group);
+
+    // Mouse drag
+    let isDragging=false, prevX=0, prevY=0, rotY=0, rotX=-0.25, velX=0, velY=0;
+
+    canvas.addEventListener('mousedown', e=>{ isDragging=true; prevX=e.clientX; prevY=e.clientY; });
+    window.addEventListener('mouseup', ()=>isDragging=false);
+    window.addEventListener('mousemove', e=>{
+      if(!isDragging) return;
+      velX=(e.clientX-prevX)*0.012; velY=(e.clientY-prevY)*0.012;
+      rotY+=velX; rotX+=velY;
+      rotX=Math.max(-1.2,Math.min(1.2,rotX));
+      prevX=e.clientX; prevY=e.clientY;
+    });
+
+    // Touch
+    let tPrev={x:0,y:0};
+    canvas.addEventListener('touchstart', e=>{ isDragging=true; tPrev={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+    canvas.addEventListener('touchend', ()=>isDragging=false);
+    canvas.addEventListener('touchmove', e=>{
+      if(!isDragging) return;
+      const t=e.touches[0];
+      velX=(t.clientX-tPrev.x)*0.012; velY=(t.clientY-tPrev.y)*0.012;
+      rotY+=velX; rotX+=velY;
+      rotX=Math.max(-1.2,Math.min(1.2,rotX));
+      tPrev={x:t.clientX,y:t.clientY};
+    },{passive:true});
+
+    // Resize
+    window.addEventListener('resize', ()=>{
+      const nw=wrap.clientWidth, nh=wrap.clientHeight;
+      renderer.setSize(nw,nh);
+      camera.aspect=nw/nh; camera.updateProjectionMatrix();
+    });
+
+    // Animate
+    const clock = new THREE.Clock();
+    (function animate(){
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+      if(!isDragging){
+        rotY += 0.004;
+        velX *= 0.92; velY *= 0.92;
+      } else {
+        rotY += velX; rotX += velY;
+        velX *= 0.85; velY *= 0.85;
+      }
+      group.rotation.y = rotY;
+      group.rotation.x = rotX;
+      // Subtle rim light pulse
+      rim.intensity = 2.2 + Math.sin(t*1.8)*0.5;
+      renderer.render(scene, camera);
+    })();
+  })();
+</script>
+</body>
+</html>
